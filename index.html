@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VehiclePass v2 — นิคมอัญธานี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d1117; --surface:#161b22; --surface2:#1c2128; --surface3:#21262d;
+  --border:#30363d; --border2:#21262d;
+  --accent:#f0a500; --accent2:#e8680a;
+  --green:#2ea043; --green-light:#3fb950;
+  --red:#da3633; --red-light:#f85149;
+  --blue:#1f6feb; --blue-light:#388bfd;
+  --purple:#8b5cf6; --purple-light:#a78bfa;
+  --text:#e6edf3; --text2:#8b949e; --text3:#6e7681;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* ── Topbar ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.brand-name{font-weight:700;font-size:14px;letter-spacing:-.3px}
+.brand-ver{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.topnav{display:flex;gap:2px}
+.nb{padding:6px 12px;border-radius:6px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;transition:all .15s;display:flex;align-items:center;gap:5px}
+.nb:hover{background:var(--surface2);color:var(--text)}
+.nb.active{background:var(--accent);color:#000;font-weight:700}
+.nb .icon{font-size:14px}
+.topright{display:flex;align-items:center;gap:8px}
+.notif-btn{position:relative;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:15px;transition:all .15s}
+.notif-btn:hover{border-color:var(--accent)}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:'IBM Plex Mono',monospace}
+
+/* ── Pages ── */
+.page{display:none}.page.active{display:block}
+.wrap{max-width:1260px;margin:0 auto;padding:24px 20px}
+.wrap-sm{max-width:820px;margin:0 auto;padding:24px 20px}
+.wrap-xs{max-width:660px;margin:0 auto;padding:24px 20px}
+.ph{margin-bottom:22px}
+.ph h1{font-size:20px;font-weight:700;margin-bottom:4px}
+.ph p{font-size:13px;color:var(--text2)}
+
+/* ── Stats ── */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:18px;transition:border-color .2s}
+.sc:hover{border-color:var(--accent)}
+.sc-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-family:'IBM Plex Mono',monospace;margin-bottom:8px}
+.sc-val{font-size:28px;font-weight:700;line-height:1;margin-bottom:4px}
+.sc-sub{font-size:11px;color:var(--text3)}
+.sc.orange .sc-val{color:var(--accent)}
+.sc.green .sc-val{color:var(--green-light)}
+.sc.red .sc-val{color:var(--red-light)}
+.sc.blue .sc-val{color:var(--blue-light)}
+.sc.purple .sc-val{color:var(--purple-light)}
+
+/* ── Filter bar ── */
+.fbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.fbar input,.fbar select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 12px;font-family:'Sarabun',sans-serif;font-size:13px;outline:none;transition:border-color .15s}
+.fbar input{flex:1;min-width:180px}.fbar input:focus,.fbar select:focus{border-color:var(--accent)}
+
+/* ── Table ── */
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-family:'IBM Plex Mono',monospace;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--border2);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px}
+
+/* ── Status ── */
+.st{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.st::before{content:'●';font-size:7px}
+.st.pending{background:rgba(240,165,0,.15);color:var(--accent)}
+.st.approved{background:rgba(46,160,67,.15);color:var(--green-light)}
+.st.rejected{background:rgba(218,54,51,.15);color:var(--red-light)}
+
+/* ── Buttons ── */
+.btn{padding:6px 12px;border-radius:6px;border:none;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:12px;font-weight:600;transition:all .15s}
+.btn-approve{background:rgba(46,160,67,.2);color:var(--green-light);border:1px solid rgba(46,160,67,.3)}
+.btn-approve:hover{background:var(--green);color:#fff}
+.btn-reject{background:rgba(218,54,51,.2);color:var(--red-light);border:1px solid rgba(218,54,51,.3)}
+.btn-reject:hover{background:var(--red);color:#fff}
+.btn-view{background:rgba(31,111,235,.15);color:var(--blue-light);border:1px solid rgba(31,111,235,.3)}
+.btn-view:hover{background:var(--blue);color:#fff}
+.btn-delete{background:rgba(139,92,246,.15);color:var(--purple-light);border:1px solid rgba(139,92,246,.3)}
+.btn-delete:hover{background:var(--purple);color:#fff}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#000;font-weight:700;padding:9px 22px;border-radius:8px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;transition:all .2s;box-shadow:0 3px 12px rgba(240,165,0,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(240,165,0,.4)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);padding:9px 18px;border-radius:8px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;transition:all .15s}
+.btn-ghost:hover{border-color:var(--text2);color:var(--text)}
+.btn-report{background:rgba(139,92,246,.2);color:var(--purple-light);border:1px solid rgba(139,92,246,.3);padding:8px 16px;border-radius:7px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;transition:all .15s}
+.btn-report:hover{background:var(--purple);color:#fff}
+.btn-backup{background:rgba(56,139,253,.2);color:var(--blue-light);border:1px solid rgba(56,139,253,.3);padding:8px 16px;border-radius:7px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;transition:all .15s}
+.btn-backup:hover{background:var(--blue);color:#fff}
+
+/* ── Form ── */
+.fsec{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:18px}
+.fsec-title{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-family:'IBM Plex Mono',monospace;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid.full{grid-template-columns:1fr}
+.fgrid.three{grid-template-columns:1fr 1fr 1fr}
+.fgrid.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--text2);font-weight:600}
+.field label .req{color:var(--red-light);margin-left:2px}
+.field input,.field select,.field textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:9px 12px;font-family:'Sarabun',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:80px;resize:vertical;line-height:1.5}
+
+/* ── Doc list ── */
+.doc-list{display:flex;flex-direction:column;gap:8px}
+.doc-item{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:10px 14px;cursor:pointer;transition:all .15s}
+.doc-item:hover{border-color:var(--border)}
+.doc-item input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.doc-item label{cursor:pointer;flex:1;font-size:13px}
+.doc-tag{font-size:10px;padding:2px 7px;border-radius:4px;font-family:'IBM Plex Mono',monospace;background:rgba(240,165,0,.15);color:var(--accent)}
+.doc-tag.req{background:rgba(218,54,51,.15);color:var(--red-light)}
+.upload-zone{border:2px dashed var(--border);border-radius:9px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;color:var(--text2);background:var(--surface2);margin-top:14px}
+.upload-zone:hover{border-color:var(--accent);color:var(--text)}
+.upload-zone .ui{font-size:26px;margin-bottom:6px}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.mh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1}
+.mh-title{font-size:15px;font-weight:700}
+.mclose{background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:5px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.mb{padding:22px}
+.ir{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.ii{flex:1;min-width:180px}
+.il{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-family:'IBM Plex Mono',monospace;margin-bottom:3px}
+.iv{font-size:13px;font-weight:500}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;background:rgba(31,111,235,.15);color:var(--blue-light);border:1px solid rgba(31,111,235,.3);margin:3px}
+
+/* ── Notif panel ── */
+.npanel{position:fixed;top:54px;right:12px;width:320px;z-index:150;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);display:none}
+.npanel.open{display:block;animation:sDown .2s ease}
+@keyframes sDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.nph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.nph h3{font-size:13px;font-weight:700}
+.nlist{max-height:340px;overflow-y:auto}
+.ni{padding:12px 16px;border-bottom:1px solid var(--border2);cursor:pointer;transition:background .1s}
+.ni:hover{background:var(--surface2)}
+.ni.unread{border-left:3px solid var(--accent)}
+.ni-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.ni-sub{font-size:11px;color:var(--text2)}
+.ni-time{font-size:10px;color:var(--text3);margin-top:3px;font-family:'IBM Plex Mono',monospace}
+
+/* ── Toast ── */
+#tc{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 16px;min-width:260px;box-shadow:var(--shadow);animation:tIn .3s ease;display:flex;gap:10px;align-items:flex-start;transition:opacity .5s}
+.toast.success{border-left:4px solid var(--green-light)}
+.toast.error{border-left:4px solid var(--red-light)}
+.toast.info{border-left:4px solid var(--blue-light)}
+.toast.line{border-left:4px solid #06c755}
+.toast.warn{border-left:4px solid var(--accent)}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.ti{font-size:18px}.tb{flex:1}
+.t-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.t-msg{font-size:11px;color:var(--text2)}
+
+/* ── Confirm ── */
+.covl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:250;align-items:center;justify-content:center}
+.covl.open{display:flex}
+.cbox{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:26px;max-width:360px;width:90%;box-shadow:var(--shadow);text-align:center;animation:mIn .2s ease}
+.cicon{font-size:36px;margin-bottom:12px}
+.ctitle{font-size:16px;font-weight:700;margin-bottom:6px}
+.cmsg{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.cactions{display:flex;gap:10px;justify-content:center}
+
+/* ── Tracker ── */
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:26px}
+.tid{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);margin-bottom:4px}
+.ttitle{font-size:18px;font-weight:700;margin-bottom:3px}
+.tsub{font-size:13px;color:var(--text2);margin-bottom:22px}
+.timeline{display:flex;flex-direction:column}
+.tli{display:flex;gap:14px}
+.tll{display:flex;flex-direction:column;align-items:center}
+.tldot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:2px solid var(--border);background:var(--surface2);color:var(--text3)}
+.tldot.done{background:rgba(46,160,67,.2);border-color:var(--green-light);color:var(--green-light)}
+.tldot.cur{background:rgba(240,165,0,.2);border-color:var(--accent);color:var(--accent);animation:pulse 2s infinite}
+.tldot.fail{background:rgba(218,54,51,.2);border-color:var(--red-light);color:var(--red-light)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,165,0,.4)}50%{box-shadow:0 0 0 7px rgba(240,165,0,0)}}
+.tlline{width:2px;flex:1;background:var(--border);margin:3px 0;min-height:24px}
+.tlline.done{background:var(--green-light)}
+.tlc{padding:3px 0 26px}
+.tllabel{font-size:13px;font-weight:600;margin-bottom:2px}
+.tltime{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+
+/* ── Settings ── */
+.ssec{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:18px}
+.stitle{font-size:15px;font-weight:700;margin-bottom:4px}
+.ssub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.5}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border2)}
+.tgi h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.tgi p{font-size:11px;color:var(--text2)}
+.toggle{position:relative;width:42px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;transition:background .2s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.toggle.on::after{left:23px}
+
+/* ── Report / Backup ── */
+.report-tabs{display:flex;gap:6px;margin-bottom:18px}
+.rtab{padding:8px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;transition:all .15s}
+.rtab:hover{border-color:var(--accent);color:var(--text)}
+.rtab.active{background:var(--accent);border-color:var(--accent);color:#000}
+.backup-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:14px}
+.bc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bc-title{font-size:14px;font-weight:700}
+.bc-date{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.bc-meta{display:flex;gap:16px;font-size:12px;color:var(--text2)}
+.age-warn{color:var(--red-light);font-weight:600}
+.age-ok{color:var(--green-light)}
+.info-box{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;font-size:12px;color:var(--text2);line-height:1.7;margin-top:12px}
+.info-box strong{color:var(--text);font-weight:600}
+.netlify-answer{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:18px}
+.na-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.na-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--border2)}
+.na-icon{font-size:20px;flex-shrink:0;width:28px;text-align:center}
+.na-body h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.na-body p{font-size:12px;color:var(--text2);line-height:1.5}
+.tag-yes{display:inline;padding:2px 7px;background:rgba(46,160,67,.2);color:var(--green-light);border-radius:4px;font-size:11px;font-weight:600}
+.tag-no{display:inline;padding:2px 7px;background:rgba(218,54,51,.2);color:var(--red-light);border-radius:4px;font-size:11px;font-weight:600}
+.tag-ok{display:inline;padding:2px 7px;background:rgba(240,165,0,.2);color:var(--accent);border-radius:4px;font-size:11px;font-weight:600}
+
+/* ── Report preview ── */
+.rp-header{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.rp-info h2{font-size:16px;font-weight:700}
+.rp-info p{font-size:12px;color:var(--text2);margin-top:3px}
+.rp-actions{display:flex;gap:8px}
+.sum-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;text-align:center}
+.scard .sv{font-size:26px;font-weight:700;margin-bottom:4px}
+.scard .sl{font-size:11px;color:var(--text2)}
+
+/* ── Responsive ── */
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){.stat-grid{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr}.fgrid.three,.fgrid.four{grid-template-columns:1fr 1fr}.nb span{display:none}.nb{padding:6px 9px}.sum-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.stat-grid{grid-template-columns:1fr 1fr}.wrap,.wrap-sm,.wrap-xs{padding:14px 12px}.fgrid.three,.fgrid.four{grid-template-columns:1fr}}
+.empty{text-align:center;padding:40px;color:var(--text3)}.empty .ei{font-size:36px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<nav class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🏭</div>
+    <div>
+      <div class="brand-name">VehiclePass</div>
+      <div class="brand-ver">นิคมอัญธานี · v2.0</div>
+    </div>
+  </div>
+  <div class="topnav">
+    <button class="nb active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="icon">📊</span><span>Dashboard</span></button>
+    <button class="nb" onclick="showPage('form')" id="nav-form"><span class="icon">📋</span><span>ยื่นคำขอ</span></button>
+    <button class="nb" onclick="showPage('tracker')" id="nav-tracker"><span class="icon">🔍</span><span>ติดตาม</span></button>
+    <button class="nb" onclick="showPage('report')" id="nav-report"><span class="icon">📈</span><span>Report</span></button>
+    <button class="nb" onclick="showPage('backup')" id="nav-backup"><span class="icon">💾</span><span>Backup</span></button>
+    <button class="nb" onclick="showPage('settings')" id="nav-settings"><span class="icon">⚙️</span><span>ตั้งค่า</span></button>
+  </div>
+  <div class="topright">
+    <div class="notif-btn" onclick="toggleNotif()" id="notif-btn">🔔<div class="badge" id="notif-badge">3</div></div>
+  </div>
+</nav>
+
+<!-- Notif panel -->
+<div class="npanel" id="npanel">
+  <div class="nph">
+    <h3>การแจ้งเตือน</h3>
+    <button style="font-size:11px;padding:3px 9px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:5px;cursor:pointer;" onclick="markAllRead()">อ่านทั้งหมด</button>
+  </div>
+  <div class="nlist" id="nlist">
+    <div class="ni unread" onclick="openNotif('VP-2024-009')"><div class="ni-title">🟡 คำขอใหม่ #VP-2024-009</div><div class="ni-sub">ไทยเคมี จำกัด — รถบรรทุก 10 ล้อ</div><div class="ni-time">เมื่อกี้</div></div>
+    <div class="ni unread" onclick="openNotif('VP-2024-007')"><div class="ni-title">✅ อนุมัติแล้ว #VP-2024-007</div><div class="ni-sub">ส่ง Line + Email แล้ว — กรีนเวสต์ จำกัด</div><div class="ni-time">20 นาทีที่แล้ว</div></div>
+    <div class="ni unread"><div class="ni-title">⚠️ พบข้อมูลเกิน 12 เดือน</div><div class="ni-sub">มี 2 รายการที่ควรลบออก — ไปที่ Backup</div><div class="ni-time">1 ชั่วโมงที่แล้ว</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Dashboard ═══════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div class="ph" style="margin:0">
+        <h1>ภาพรวมคำขออนุญาต</h1>
+        <p>อัปเดต: <span style="font-family:'IBM Plex Mono',monospace" id="last-update"></span> · เรียงตามวันเข้าพื้นที่ล่าสุดก่อน</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-report" onclick="showPage('report')">📈 ดู Report วันนี้</button>
+        <button class="btn-primary" onclick="showPage('form')">+ ยื่นคำขอใหม่</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="sc orange"><div class="sc-label">รอดำเนินการ</div><div class="sc-val" id="s-pending">0</div><div class="sc-sub">คำขอรอพิจารณา</div></div>
+      <div class="sc green"><div class="sc-label">อนุมัติแล้ว</div><div class="sc-val" id="s-approved">0</div><div class="sc-sub">เดือนนี้</div></div>
+      <div class="sc red"><div class="sc-label">ไม่อนุมัติ</div><div class="sc-val" id="s-rejected">0</div><div class="sc-sub">เดือนนี้</div></div>
+      <div class="sc blue"><div class="sc-label">วันนี้</div><div class="sc-val" id="s-today">0</div><div class="sc-sub">รถเข้าพื้นที่วันนี้</div></div>
+      <div class="sc purple"><div class="sc-label">รวมทั้งหมด</div><div class="sc-val" id="s-total">0</div><div class="sc-sub">ในระบบ 12 เดือน</div></div>
+    </div>
+
+    <div class="fbar">
+      <input type="text" placeholder="🔍  ค้นหา ชื่อ / ทะเบียน / บริษัท / อีเมล..." id="q" oninput="filterTable()">
+      <select id="fs" onchange="filterTable()">
+        <option value="">สถานะทั้งหมด</option>
+        <option value="pending">รอดำเนินการ</option>
+        <option value="approved">อนุมัติแล้ว</option>
+        <option value="rejected">ไม่อนุมัติ</option>
+      </select>
+      <select id="ft" onchange="filterTable()">
+        <option value="">ประเภทรถทั้งหมด</option>
+        <option>รถบรรทุก</option><option>รถตู้</option><option>รถเก๋ง</option>
+        <option>รถดูดสิ่งปฏิกูล</option><option>รถเครน</option><option>รถกระบะ</option>
+      </select>
+      <input type="date" id="fd" onchange="filterTable()" title="กรองตามวันเข้าพื้นที่" style="max-width:150px">
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>เลขที่</th>
+            <th>วันเข้าพื้นที่ ↓</th>
+            <th>บริษัท / ผู้ติดต่อ</th>
+            <th>อีเมล / โทร</th>
+            <th>ผู้ขับขี่</th>
+            <th>ทะเบียน / ประเภท</th>
+            <th>สถานที่</th>
+            <th>สถานะ</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="ptable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Form ═══════════════════ -->
+<div class="page" id="page-form">
+  <div class="wrap-sm">
+    <div class="ph">
+      <h1>📋 ยื่นคำขออนุญาตนำรถเข้าพื้นที่</h1>
+      <p>กรอกข้อมูลให้ครบถ้วน เจ้าหน้าที่จะพิจารณาและแจ้งผลทาง Email / Line ภายใน 1 วันทำการ</p>
+    </div>
+
+    <!-- 01 บริษัท -->
+    <div class="fsec">
+      <div class="fsec-title">📌 01 — ข้อมูลบริษัท / ผู้ยื่นคำขอ</div>
+      <div class="fgrid">
+        <div class="field"><label>ชื่อบริษัท / หน่วยงาน <span class="req">*</span></label><input id="f-company" placeholder="บริษัท ตัวอย่าง จำกัด"></div>
+        <div class="field"><label>ชื่อผู้ติดต่อ <span class="req">*</span></label><input id="f-contact" placeholder="นาย/นาง/นางสาว..."></div>
+        <div class="field"><label>เบอร์โทรศัพท์ผู้ขออนุญาต <span class="req">*</span></label><input id="f-phone" type="tel" placeholder="08X-XXX-XXXX"></div>
+        <div class="field"><label>อีเมลผู้ขออนุญาต <span class="req">*</span></label><input id="f-email" type="email" placeholder="example@company.com"></div>
+        <div class="field"><label>Line ID (ถ้ามี)</label><input id="f-line" placeholder="@lineID"></div>
+      </div>
+    </div>
+
+    <!-- 02 เหตุผล -->
+    <div class="fsec">
+      <div class="fsec-title">📝 02 — เหตุผล / วัตถุประสงค์</div>
+      <div class="fgrid full">
+        <div class="field"><label>เหตุผลในการนำรถเข้าพื้นที่ <span class="req">*</span></label>
+          <textarea id="f-reason" placeholder="ระบุเหตุผล เช่น กำจัดกากอุตสาหกรรม / ทดสอบเครื่องจักร / ส่งของ ฯลฯ"></textarea></div>
+        <div class="field"><label>สถานที่ / อาคาร / บริษัทที่เข้าปฏิบัติงาน <span class="req">*</span></label>
+          <input id="f-location" placeholder="เช่น โรงงาน A อาคาร 3 / บริษัท XYZ จำกัด"></div>
+        <div class="field"><label>📌 Memo / รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+          <textarea id="f-memo" placeholder="ข้อมูลเพิ่มเติมที่ต้องการแจ้งให้เจ้าหน้าที่ทราบ เช่น ต้องการพื้นที่จอดพิเศษ / มีสารเคมีอันตราย / อื่นๆ" style="min-height:70px"></textarea></div>
+      </div>
+    </div>
+
+    <!-- 03 รถ / ผู้ขับ -->
+    <div class="fsec">
+      <div class="fsec-title">🚛 03 — ข้อมูลรถและผู้ขับขี่</div>
+      <div class="fgrid">
+        <div class="field"><label>ประเภทรถ <span class="req">*</span></label>
+          <select id="f-car-type">
+            <option value="">— เลือกประเภทรถ —</option>
+            <option>รถบรรทุก 6 ล้อ</option><option>รถบรรทุก 10 ล้อ</option>
+            <option>รถบรรทุก 18 ล้อ</option><option>รถตู้</option>
+            <option>รถเก๋ง</option><option>รถดูดสิ่งปฏิกูล</option>
+            <option>รถเครน</option><option>รถกระบะ</option><option>รถอื่นๆ</option>
+          </select></div>
+        <div class="field"><label>ป้ายทะเบียนรถ <span class="req">*</span></label><input id="f-plate" placeholder="กข-1234 กรุงเทพมหานคร" style="text-transform:uppercase"></div>
+        <div class="field"><label>ชื่อผู้ขับขี่ <span class="req">*</span></label><input id="f-driver" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="field"><label>เลขที่ใบขับขี่ <span class="req">*</span></label><input id="f-license-no" placeholder="12345678901234"></div>
+        <div class="field"><label>เบอร์โทรผู้ขับขี่</label><input id="f-driver-phone" type="tel" placeholder="08X-XXX-XXXX"></div>
+      </div>
+      <div class="fgrid four" style="margin-top:14px">
+        <div class="field"><label>วันที่เข้าพื้นที่ <span class="req">*</span></label><input id="f-date-in" type="date"></div>
+        <div class="field"><label>วันที่ออกจากพื้นที่</label><input id="f-date-out" type="date"></div>
+        <div class="field"><label>เวลาเข้า <span class="req">*</span></label><input id="f-time-in" type="time"></div>
+        <div class="field"><label>เวลาออก</label><input id="f-time-out" type="time"></div>
+      </div>
+    </div>
+
+    <!-- 04 เอกสาร -->
+    <div class="fsec">
+      <div class="fsec-title">📎 04 — เอกสารประกอบ</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">เอกสาร <span style="color:var(--red-light)">จำเป็น</span> ต้องแนบทุกครั้ง</p>
+      <div class="doc-list">
+        <div class="doc-item"><input type="checkbox" id="dc1" checked disabled><label for="dc1">ใบขับขี่ผู้ขับขี่</label><span class="doc-tag req">จำเป็น</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc2" checked disabled><label for="dc2">สำเนาทะเบียนรถ</label><span class="doc-tag req">จำเป็น</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc3"><label for="dc3">หนังสืออนุญาตกำจัดกากอุตสาหกรรม</label><span class="doc-tag">ถ้ามี</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc4"><label for="dc4">หนังสือรับรองการทดสอบเครื่องจักร</label><span class="doc-tag">ถ้ามี</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc5"><label for="dc5">ใบอนุญาตขนส่งวัตถุอันตราย</label><span class="doc-tag">ถ้ามี</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc6"><label for="dc6">หนังสือนำ / จดหมายแนะนำตัว</label><span class="doc-tag">ถ้ามี</span></div>
+        <div class="doc-item"><input type="checkbox" id="dc7"><label for="dc7">เอกสารอื่นๆ</label><span class="doc-tag">ถ้ามี</span></div>
+      </div>
+      <div class="upload-zone" onclick="alert('ระบบจริง: อัปโหลดไปยัง Google Drive โดยอัตโนมัติ')">
+        <div class="ui">📁</div>
+        <p><strong>คลิกเพื่ออัปโหลดเอกสาร</strong></p>
+        <p style="font-size:11px;color:var(--text3);margin-top:3px">PDF, JPG, PNG — ไม่เกิน 10MB ต่อไฟล์</p>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+      <button class="btn-ghost" onclick="showPage('dashboard')">ยกเลิก</button>
+      <button class="btn-primary" onclick="submitForm()">📨 ส่งคำขออนุญาต</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Tracker ═══════════════════ -->
+<div class="page" id="page-tracker">
+  <div class="wrap-xs">
+    <div class="ph"><h1>🔍 ติดตามสถานะคำขอ</h1><p>ค้นหาด้วยเลขที่คำขอ หรือหมายเลขทะเบียนรถ หรืออีเมล</p></div>
+    <div style="display:flex;gap:8px;margin-bottom:22px">
+      <input id="track-input" placeholder="VP-2024-007 / กข-1234 / email@..." style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:11px 14px;font-family:'Sarabun',sans-serif;font-size:14px;outline:none">
+      <button class="btn-primary" onclick="searchTrack()">ค้นหา</button>
+    </div>
+    <div id="track-result"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Report ═══════════════════ -->
+<div class="page" id="page-report">
+  <div class="wrap-sm">
+    <div class="ph"><h1>📈 รายงานประจำวัน / เดือน</h1><p>ดึงข้อมูลสรุป และ Export เป็นไฟล์ CSV</p></div>
+
+    <div class="report-tabs">
+      <button class="rtab active" onclick="switchReport('day',this)">รายวัน</button>
+      <button class="rtab" onclick="switchReport('month',this)">รายเดือน</button>
+      <button class="rtab" onclick="switchReport('range',this)">กำหนดช่วงเอง</button>
+    </div>
+
+    <div id="report-filter" style="margin-bottom:16px">
+      <div class="fgrid" style="max-width:400px" id="rf-day">
+        <div class="field"><label>เลือกวันที่</label><input type="date" id="rep-date" onchange="renderReport()"></div>
+      </div>
+      <div class="fgrid" style="max-width:400px;display:none" id="rf-month">
+        <div class="field"><label>เลือกเดือน</label><input type="month" id="rep-month" onchange="renderReport()"></div>
+      </div>
+      <div class="fgrid" style="max-width:600px;display:none" id="rf-range">
+        <div class="field"><label>ตั้งแต่วันที่</label><input type="date" id="rep-from" onchange="renderReport()"></div>
+        <div class="field"><label>ถึงวันที่</label><input type="date" id="rep-to" onchange="renderReport()"></div>
+      </div>
+    </div>
+
+    <div id="report-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Backup ═══════════════════ -->
+<div class="page" id="page-backup">
+  <div class="wrap-sm">
+    <div class="ph"><h1>💾 จัดการ Backup & ข้อมูลเก่า</h1><p>ระบบเก็บข้อมูลย้อนหลัง 12 เดือน — ข้อมูลที่เกินสามารถลบออกได้</p></div>
+
+    <!-- Netlify FAQ -->
+    <div class="netlify-answer">
+      <div class="na-title">🌐 Netlify / GitHub Pages — ข้อจำกัดที่ควรรู้</div>
+      <div class="na-row"><div class="na-icon">✅</div><div class="na-body"><h4>Static Hosting ฟรี <span class="tag-yes">ไม่มีค่าใช้จ่าย</span></h4><p>Netlify Free / GitHub Pages รองรับ HTML+JS ได้ดีมาก เหมาะกับ frontend ของระบบนี้</p></div></div>
+      <div class="na-row"><div class="na-icon">⚠️</div><div class="na-body"><h4>ไม่มี Backend / Database จริง <span class="tag-no">ข้อจำกัดหลัก</span></h4><p>ต้องใช้ Google Sheets API / Firebase / Supabase เป็น Backend แยกต่างหาก — ข้อมูลที่ save อยู่ใน localStorage จะหายเมื่อล้าง browser</p></div></div>
+      <div class="na-row"><div class="na-icon">⚠️</div><div class="na-body"><h4>ส่ง Email / SMS ไม่ได้โดยตรง <span class="tag-no">ต้องมี Service เสริม</span></h4><p>ต้องผ่าน EmailJS (ฟรี 200 ครั้ง/เดือน) หรือ Formspree / SendGrid สำหรับ Email และ Twilio สำหรับ SMS</p></div></div>
+      <div class="na-row"><div class="na-icon">✅</div><div class="na-body"><h4>Google Sheets ผ่าน Apps Script <span class="tag-ok">แนะนำ</span></h4><p>ใช้ Google Apps Script เป็น API endpoint (ฟรี 100%) — บันทึก/อ่านข้อมูลจาก Sheets ได้เต็มรูปแบบ ไม่มี limit ที่เป็นปัญหา</p></div></div>
+      <div class="na-row"><div class="na-icon">✅</div><div class="na-body"><h4>Line Notify ใช้ได้ปกติ <span class="tag-yes">ทำงานได้</span></h4><p>เรียก Line Notify API จาก frontend ได้ตรง (ต้องมี Token) ไม่ต้องการ Backend</p></div></div>
+      <div class="na-row"><div class="na-icon">💡</div><div class="na-body"><h4>คำแนะนำสำหรับ Production</h4><p><strong>แนะนำ:</strong> Netlify (frontend) + Google Apps Script (backend/DB) + EmailJS (email) + Line Notify (แจ้งเตือน) — ค่าใช้จ่าย: <strong style="color:var(--green-light)">ฟรีทั้งหมด</strong> สำหรับปริมาณงานระดับนิคมฯ</p></div></div>
+    </div>
+
+    <!-- Backup controls -->
+    <div class="ssec">
+      <div class="stitle">🗄️ สถานะ Backup ปัจจุบัน</div>
+      <div class="ssub">ระบบจะ Backup ลง Google Sheets อัตโนมัติทุกครั้งที่มีการเปลี่ยนแปลง และสร้าง snapshot รายวัน</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn-backup" onclick="doBackup()">☁️ Backup ตอนนี้ไปยัง Sheets</button>
+        <button class="btn-backup" onclick="exportCSV(permits)">⬇️ Export CSV ทั้งหมด</button>
+        <button class="btn-report" onclick="cleanOldData()">🗑️ ลบข้อมูลเกิน 12 เดือน</button>
+      </div>
+      <div id="backup-list"></div>
+    </div>
+
+    <!-- 12-month policy -->
+    <div class="ssec">
+      <div class="stitle">📅 นโยบายการเก็บข้อมูล 12 เดือน</div>
+      <div class="info-box">
+        <strong>หลักเกณฑ์การลบข้อมูล</strong><br>
+        • ข้อมูลคำขอที่ <strong>วันเข้าพื้นที่</strong> เกิน 12 เดือนจากวันปัจจุบัน จะถูกทำเครื่องหมายเป็น "พร้อมลบ"<br>
+        • เจ้าหน้าที่ต้อง <strong>ยืนยันการลบ</strong> ด้วยตนเอง ระบบจะไม่ลบอัตโนมัติโดยไม่มีการอนุมัติ<br>
+        • ก่อนลบ ระบบจะ <strong>Export CSV</strong> เก็บไว้ให้อัตโนมัติเป็น Archive<br>
+        • ข้อมูลที่ลบแล้ว <strong>ไม่สามารถกู้คืนได้</strong> จาก localStorage — แต่ยังคงอยู่ใน Google Sheets Archive tab<br>
+        • แนะนำให้ทำ Backup ไปยัง Sheets ก่อนลบทุกครั้ง
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE: Settings ═══════════════════ -->
+<div class="page" id="page-settings">
+  <div class="wrap-sm">
+    <div class="ph"><h1>⚙️ ตั้งค่าระบบ</h1><p>กำหนดช่องทางแจ้งเตือนและ integration ต่างๆ</p></div>
+
+    <div class="ssec">
+      <div class="stitle">🗄️ Google Sheets (Apps Script)</div>
+      <div class="ssub">ใช้ Google Apps Script เป็น API endpoint — ฟรีทั้งหมด รองรับ backup 12 เดือนได้สบาย</div>
+      <div class="fgrid">
+        <div class="field"><label>Apps Script Web App URL</label><input id="gs-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+        <div class="field"><label>Sheet Name (Tab)</label><input id="gs-tab" value="PermitRequests"></div>
+      </div>
+      <div class="info-box" style="margin-top:12px">
+        <strong>คอลัมน์ที่บันทึก:</strong><br>
+        ID | วันที่ยื่น | บริษัท | ผู้ติดต่อ | โทร | <strong>อีเมล</strong> | Line | ผู้ขับ | ใบขับขี่ | ประเภทรถ | ทะเบียน | โทรผู้ขับ | วันเข้า | เวลาเข้า | สถานที่ | เหตุผล | <strong>Memo</strong> | เอกสาร | สถานะ | ผู้อนุมัติ | หมายเหตุ
+      </div>
+      <button style="margin-top:12px" class="btn-backup" onclick="testSheets()">🔗 ทดสอบการเชื่อมต่อ</button>
+    </div>
+
+    <div class="ssec">
+      <div class="stitle"><span style="color:#06c755">●</span> Line Notify</div>
+      <div class="ssub">แจ้งเตือน Admin ทีมงาน และผู้ยื่นคำขอ ผ่าน Line ทันที</div>
+      <div class="fgrid">
+        <div class="field"><label>Line Notify Token (Admin/ทีมงาน)</label><input type="password" id="lt-admin" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"></div>
+        <div class="field"><label>Line Notify Token (แจ้งผู้ยื่น)</label><input type="password" id="lt-user" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"></div>
+      </div>
+      <div class="toggle-row"><div class="tgi"><h4>แจ้งเมื่อมีคำขอใหม่</h4><p>ส่ง Line ให้ Admin ทันที</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="tgi"><h4>แจ้งผลการพิจารณา</h4><p>ส่ง Line ให้ผู้ยื่นเมื่ออนุมัติ/ปฏิเสธ</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <button style="margin-top:10px" class="btn-backup" onclick="toast('line','ส่งข้อความทดสอบแล้ว','Line Notify: 🔔 [นิคมอัญธานี] ทดสอบระบบ ✅')">📨 ทดสอบส่ง Line</button>
+    </div>
+
+    <div class="ssec">
+      <div class="stitle">📧 Email (EmailJS)</div>
+      <div class="ssub">ส่ง Email แจ้งผลการพิจารณาให้ผู้ยื่นอัตโนมัติ — EmailJS ฟรี 200 ครั้ง/เดือน</div>
+      <div class="fgrid">
+        <div class="field"><label>EmailJS Public Key</label><input type="password" id="ej-key" placeholder="user_xxxxxxxxxxxxxxx"></div>
+        <div class="field"><label>Service ID</label><input id="ej-svc" placeholder="service_xxxxxxx"></div>
+        <div class="field"><label>Template ID (อนุมัติ)</label><input id="ej-tapprove" placeholder="template_approve"></div>
+        <div class="field"><label>Template ID (ไม่อนุมัติ)</label><input id="ej-treject" placeholder="template_reject"></div>
+      </div>
+      <div class="toggle-row"><div class="tgi"><h4>เปิดใช้งาน Email</h4><p>ส่ง Email เมื่อมีผลการพิจารณา</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="ssec">
+      <div class="stitle">📱 SMS (Twilio)</div>
+      <div class="ssub">สำรองกรณีไม่มี Line หรือ Email</div>
+      <div class="fgrid three">
+        <div class="field"><label>Account SID</label><input type="password" id="tw-sid" placeholder="ACxxxxxxxxx"></div>
+        <div class="field"><label>Auth Token</label><input type="password" id="tw-token" placeholder="xxxxxxxxx"></div>
+        <div class="field"><label>From Number</label><input id="tw-from" placeholder="+1234567890"></div>
+      </div>
+      <div class="toggle-row"><div class="tgi"><h4>เปิดใช้งาน SMS</h4><p>ส่ง SMS เมื่อมีผลการพิจารณา</p></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div style="text-align:right">
+      <button class="btn-primary" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ Modal ═══════════════════ -->
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="mh"><div class="mh-title" id="modal-title"></div><button class="mclose" onclick="closeModal()">✕</button></div>
+    <div class="mb" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="covl" id="covl">
+  <div class="cbox">
+    <div class="cicon" id="cicon"></div>
+    <div class="ctitle" id="ctitle"></div>
+    <div class="cmsg" id="cmsg"></div>
+    <div class="cactions">
+      <button class="btn-ghost" onclick="closeConfirm()">ยกเลิก</button>
+      <button id="cok" style="padding:9px 22px;border-radius:7px;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<div id="tc"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA — sorted by dateIn desc (latest first)
+// ══════════════════════════════════════════
+let permits = [
+  { id:'VP-2024-009', submitted: new Date('2024-03-11'), company:'บริษัท ไทยเคมี จำกัด', contact:'สมชาย ใจดี', phone:'081-234-5678', email:'somchai@thaichem.co.th', lineId:'@thaichem', driver:'วิชัย สุขสม', driverPhone:'089-111-2222', licenseNo:'11223344556677', carType:'รถบรรทุก 10 ล้อ', plate:'บค-5678', dateIn: new Date('2024-03-13'), timeIn:'08:00', dateOut:null, timeOut:'', location:'โรงงาน A อาคาร 2', reason:'ขนส่งสารเคมีเพื่อกำจัดกากอุตสาหกรรม', memo:'ต้องการพื้นที่จอดบริเวณท้ายอาคาร — มีสาร Hazmat ต้องแจ้งเจ้าหน้าที่รับ', docs:['ใบขับขี่','สำเนาทะเบียนรถ','หนังสืออนุญาตกำจัดกาก'], status:'pending', approver:'', note:'' },
+  { id:'VP-2024-008', submitted: new Date('2024-03-10'), company:'บริษัท เทคโนพาร์ท จำกัด', contact:'มนัส ช่างเก่ง', phone:'062-111-2222', email:'manat@technopart.com', lineId:'', driver:'ชาติชาย เชี่ยวชาญ', driverPhone:'082-333-4444', licenseNo:'44556677889900', carType:'รถเครน', plate:'กท-3456', dateIn: new Date('2024-03-12'), timeIn:'07:00', dateOut:null, timeOut:'', location:'อาคาร B ชั้น 1', reason:'ติดตั้งและทดสอบเครื่องจักรใหม่', memo:'', docs:['ใบขับขี่','สำเนาทะเบียนรถ','หนังสือทดสอบเครื่องจักร'], status:'pending', approver:'', note:'' },
+  { id:'VP-2024-007', submitted: new Date('2024-03-09'), company:'บริษัท กรีนเวสต์ จำกัด', contact:'สุภา รักษ์โลก', phone:'089-876-5432', email:'supa@greenwaste.co.th', lineId:'@greenwaste', driver:'ประสิทธิ์ ดีมาก', driverPhone:'091-555-6666', licenseNo:'99887766554433', carType:'รถดูดสิ่งปฏิกูล', plate:'ฉน-9012', dateIn: new Date('2024-03-10'), timeIn:'09:30', dateOut:null, timeOut:'17:00', location:'บริษัท ABC จำกัด', reason:'ดูดสิ่งปฏิกูลและน้ำเสียจากระบบบำบัด', memo:'นัดหมายกับคุณสุรชัย 089-111-0000 ก่อนเข้า', docs:['ใบขับขี่','สำเนาทะเบียนรถ','ใบอนุญาตขนส่ง'], status:'approved', approver:'นายสมศักดิ์ ผู้จัดการ', note:'อนุมัติ ให้เข้าได้ตามเวลาที่กำหนด' },
+  { id:'VP-2024-006', submitted: new Date('2024-03-08'), company:'หจก. รวดเร็วขนส่ง', contact:'อำนวย รวดเร็ว', phone:'043-444-5555', email:'amnuay@rss.co.th', lineId:'', driver:'บุญมี แข็งแรง', driverPhone:'', licenseNo:'55443322110099', carType:'รถบรรทุก 6 ล้อ', plate:'ขก-7890', dateIn: new Date('2024-03-09'), timeIn:'10:00', dateOut:null, timeOut:'', location:'คลังสินค้า C', reason:'ส่งวัตถุดิบตามใบสั่งซื้อ', memo:'', docs:['ใบขับขี่','สำเนาทะเบียนรถ','หนังสือนำ'], status:'rejected', approver:'นายสมศักดิ์ ผู้จัดการ', note:'เอกสารไม่ครบ ไม่มีใบอนุญาตขนส่งวัตถุอันตราย' },
+  { id:'VP-2024-005', submitted: new Date('2024-03-05'), company:'บริษัท เมกะซีเมนต์ จำกัด', contact:'พิทักษ์ มั่นคง', phone:'076-222-3333', email:'pittak@mega.co.th', lineId:'@mega_cement', driver:'สุรชัย กำลังเก่ง', driverPhone:'086-777-8888', licenseNo:'66778899001122', carType:'รถบรรทุก 18 ล้อ', plate:'ศก-2468', dateIn: new Date('2024-03-06'), timeIn:'06:30', dateOut:null, timeOut:'', location:'โรงงาน D', reason:'ขนส่งซีเมนต์งานก่อสร้าง', memo:'', docs:['ใบขับขี่','สำเนาทะเบียนรถ'], status:'approved', approver:'นายสมศักดิ์ ผู้จัดการ', note:'อนุมัติปกติ' },
+  // Old data for backup demo (>12 months ago)
+  { id:'VP-2023-001', submitted: new Date('2023-01-05'), company:'บริษัท โอลด์เทรด จำกัด', contact:'เก่า เก่าแก่', phone:'02-000-0001', email:'old@oldtrade.com', lineId:'', driver:'เก่ามาก มากเก่า', driverPhone:'', licenseNo:'00000000000001', carType:'รถกระบะ', plate:'ปก-0001', dateIn: new Date('2023-01-06'), timeIn:'08:00', dateOut:null, timeOut:'', location:'โรงงาน E', reason:'ส่งเอกสาร', memo:'', docs:['ใบขับขี่','สำเนาทะเบียนรถ'], status:'approved', approver:'ผู้จัดการเก่า', note:'' },
+  { id:'VP-2023-002', submitted: new Date('2023-02-10'), company:'บริษัท อาร์ไคฟ์ จำกัด', contact:'เก็บ ถาวร', phone:'02-000-0002', email:'archive@archive.com', lineId:'', driver:'เก็บด้วย นะ', driverPhone:'', licenseNo:'00000000000002', carType:'รถตู้', plate:'ปก-0002', dateIn: new Date('2023-02-11'), timeIn:'09:00', dateOut:null, timeOut:'', location:'อาคาร F', reason:'ประชุม', memo:'', docs:['ใบขับขี่','สำเนาทะเบียนรถ'], status:'approved', approver:'ผู้จัดการเก่า', note:'' },
+];
+
+// Sort: latest dateIn first
+function sortPermits(arr) {
+  return [...arr].sort((a,b)=> b.dateIn - a.dateIn);
+}
+
+let pendingAction = null;
+let reportMode = 'day';
+
+// ══════════════ Helpers ══════════════
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = d instanceof Date ? d : new Date(d);
+  return `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()+543}`;
+}
+function fmtDateISO(d) {
+  if (!d) return '';
+  const dt = d instanceof Date ? d : new Date(d);
+  return dt.toISOString().split('T')[0];
+}
+function monthsAgo(d) {
+  const now = new Date();
+  return (now.getFullYear()-d.getFullYear())*12+(now.getMonth()-d.getMonth());
+}
+function isOld(p) { return monthsAgo(p.dateIn) >= 12; }
+
+// ══════════════ Stats ══════════════
+function updateStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const s = { pending:0, approved:0, rejected:0, today:0, total:0 };
+  permits.forEach(p=>{
+    s.total++;
+    if(p.status==='pending') s.pending++;
+    if(p.status==='approved') s.approved++;
+    if(p.status==='rejected') s.rejected++;
+    const di = new Date(p.dateIn); di.setHours(0,0,0,0);
+    if(di.getTime()===today.getTime()) s.today++;
+  });
+  document.getElementById('s-pending').textContent=s.pending;
+  document.getElementById('s-approved').textContent=s.approved;
+  document.getElementById('s-rejected').textContent=s.rejected;
+  document.getElementById('s-today').textContent=s.today;
+  document.getElementById('s-total').textContent=s.total;
+  document.getElementById('notif-badge').textContent=s.pending;
+  renderBackupList();
+}
+
+// ══════════════ Table ══════════════
+function filterTable() {
+  const q = document.getElementById('q').value.toLowerCase();
+  const fs = document.getElementById('fs').value;
+  const ft = document.getElementById('ft').value;
+  const fd = document.getElementById('fd').value;
+  let data = sortPermits(permits).filter(p=>{
+    const mq = !q || [p.company,p.driver,p.plate,p.id,p.email,p.contact,p.phone].some(x=>x.toLowerCase().includes(q));
+    const ms = !fs || p.status===fs;
+    const mt = !ft || p.carType.includes(ft);
+    const mfd = !fd || fmtDateISO(p.dateIn)===fd;
+    return mq&&ms&&mt&&mfd;
+  });
+  renderTable(data);
+}
+
+function renderTable(data) {
+  const tb = document.getElementById('ptable');
+  if (!data.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="ei">📭</div><p>ไม่พบข้อมูล</p></div></td></tr>`;return}
+  tb.innerHTML = data.map(p=>`
+    <tr ${isOld(p)?'style="opacity:.55"':''}>
+      <td><span class="mono" style="color:var(--blue-light)">${p.id}</span>${isOld(p)?'<br><span style="font-size:10px;color:var(--red-light)">เกิน 12 เดือน</span>':''}</td>
+      <td><strong style="font-size:13px">${fmtDate(p.dateIn)}</strong><br><span style="color:var(--text3);font-size:11px">${p.timeIn} น.</span></td>
+      <td><div style="font-weight:600;font-size:13px">${p.company}</div><div style="font-size:11px;color:var(--text3)">${p.contact}</div></td>
+      <td><div style="font-size:12px">${p.email}</div><div style="font-size:11px;color:var(--text3)">${p.phone}</div></td>
+      <td style="font-size:13px">${p.driver}</td>
+      <td><span class="mono">${p.plate}</span><br><span style="font-size:11px;color:var(--text2)">${p.carType}</span></td>
+      <td style="font-size:12px;max-width:130px">${p.location}</td>
+      <td><span class="st ${p.status}">${p.status==='pending'?'รอดำเนินการ':p.status==='approved'?'อนุมัติแล้ว':'ไม่อนุมัติ'}</span></td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-view" onclick="viewDetail('${p.id}')">ดู</button>
+          ${p.status==='pending'?`<button class="btn btn-approve" onclick="confirmAction('${p.id}','approve')">✓</button><button class="btn btn-reject" onclick="confirmAction('${p.id}','reject')">✕</button>`:''}
+          ${isOld(p)?`<button class="btn btn-delete" onclick="confirmDelete('${p.id}')">🗑</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════ Detail Modal ══════════════
+function viewDetail(id){
+  const p=permits.find(x=>x.id===id); if(!p) return;
+  const sl={pending:'รอดำเนินการ',approved:'อนุมัติแล้ว',rejected:'ไม่อนุมัติ'}[p.status];
+  document.getElementById('modal-title').innerHTML=`${p.id} &nbsp;<span class="st ${p.status}" style="font-size:10px">${sl}</span>`;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="ir">
+      <div class="ii"><div class="il">บริษัท</div><div class="iv">${p.company}</div></div>
+      <div class="ii"><div class="il">ผู้ติดต่อ</div><div class="iv">${p.contact}</div></div>
+    </div>
+    <div class="ir">
+      <div class="ii"><div class="il">📞 โทรผู้ขออนุญาต</div><div class="iv">${p.phone}</div></div>
+      <div class="ii"><div class="il">📧 อีเมลผู้ขออนุญาต</div><div class="iv" style="color:var(--blue-light)">${p.email}</div></div>
+    </div>
+    ${p.lineId?`<div class="ir"><div class="ii"><div class="il">Line ID</div><div class="iv">${p.lineId}</div></div></div>`:''}
+    <div class="divider"></div>
+    <div class="ir">
+      <div class="ii"><div class="il">ผู้ขับขี่</div><div class="iv">${p.driver}</div></div>
+      <div class="ii"><div class="il">เลขใบขับขี่</div><div class="iv" style="font-family:'IBM Plex Mono',monospace">${p.licenseNo}</div></div>
+    </div>
+    <div class="ir">
+      <div class="ii"><div class="il">ประเภทรถ</div><div class="iv">${p.carType}</div></div>
+      <div class="ii"><div class="il">ทะเบียนรถ</div><div class="iv" style="font-family:'IBM Plex Mono',monospace;font-size:15px">${p.plate}</div></div>
+    </div>
+    ${p.driverPhone?`<div class="ir"><div class="ii"><div class="il">📞 โทรผู้ขับขี่</div><div class="iv">${p.driverPhone}</div></div></div>`:''}
+    <div class="ir">
+      <div class="ii"><div class="il">วัน-เวลาเข้าพื้นที่</div><div class="iv">${fmtDate(p.dateIn)} เวลา ${p.timeIn} น.</div></div>
+      <div class="ii"><div class="il">สถานที่ปฏิบัติงาน</div><div class="iv">${p.location}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px"><div class="il" style="margin-bottom:4px">เหตุผล</div><div style="font-size:13px;line-height:1.6">${p.reason}</div></div>
+    ${p.memo?`<div style="margin-bottom:12px;padding:12px;background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.2);border-radius:8px"><div class="il" style="color:var(--accent);margin-bottom:4px">📌 Memo</div><div style="font-size:13px;line-height:1.6">${p.memo}</div></div>`:''}
+    <div><div class="il" style="margin-bottom:6px">เอกสารแนบ</div><div>${p.docs.map(d=>`<span class="chip">📎 ${d}</span>`).join('')}</div></div>
+    ${p.approver?`<div class="divider"></div><div class="ir"><div class="ii"><div class="il">ผู้พิจารณา</div><div class="iv">${p.approver}</div></div><div class="ii"><div class="il">หมายเหตุ</div><div class="iv">${p.note||'—'}</div></div></div>`:''}
+    ${p.status==='pending'?`
+      <div class="divider"></div>
+      <div class="field" style="margin-bottom:12px"><label>หมายเหตุ / เงื่อนไขการอนุมัติ</label>
+        <textarea id="mnote" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:9px;font-family:'Sarabun',sans-serif;font-size:13px;width:100%;min-height:65px;outline:none" placeholder="ระบุเงื่อนไขหรือหมายเหตุ (ถ้ามี)"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-reject" onclick="closeModal();confirmAction('${p.id}','reject')">✕ ไม่อนุมัติ</button>
+        <button class="btn btn-approve" onclick="closeModal();confirmAction('${p.id}','approve')">✓ อนุมัติ</button>
+      </div>`:``}
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open')}
+
+// ══════════════ Confirm ══════════════
+function confirmAction(id, action){
+  const p=permits.find(x=>x.id===id);
+  pendingAction={id,action};
+  document.getElementById('cicon').textContent=action==='approve'?'✅':'❌';
+  document.getElementById('ctitle').textContent=action==='approve'?'ยืนยันการอนุมัติ':'ยืนยันการไม่อนุมัติ';
+  document.getElementById('cmsg').innerHTML=`${action==='approve'?'อนุมัติ':'ปฏิเสธ'}คำขอ <strong>${id}</strong><br>${p.company}<br><span style="font-size:12px;color:var(--text2)">จะแจ้งผลทาง Email: ${p.email}</span>`;
+  const ok=document.getElementById('cok');
+  ok.textContent=action==='approve'?'✓ อนุมัติ':'✕ ไม่อนุมัติ';
+  ok.style.cssText=`background:${action==='approve'?'var(--green)':'var(--red)'};color:#fff;border:none;border-radius:7px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;padding:9px 22px`;
+  document.getElementById('covl').classList.add('open');
+}
+function confirmDelete(id){
+  pendingAction={id,action:'delete'};
+  document.getElementById('cicon').textContent='🗑️';
+  document.getElementById('ctitle').textContent='ลบข้อมูลเก่า';
+  document.getElementById('cmsg').textContent=`ลบคำขอ ${id} ที่เกิน 12 เดือนออกจากระบบ? ข้อมูลจะยังอยู่ใน Google Sheets Archive`;
+  const ok=document.getElementById('cok');
+  ok.textContent='ลบออก';
+  ok.style.cssText=`background:var(--red);color:#fff;border:none;border-radius:7px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;padding:9px 22px`;
+  document.getElementById('covl').classList.add('open');
+}
+function closeConfirm(){document.getElementById('covl').classList.remove('open');pendingAction=null}
+
+document.getElementById('cok').addEventListener('click',function(){
+  if(!pendingAction) return;
+  const{id,action}=pendingAction;
+  if(action==='delete'){
+    permits=permits.filter(x=>x.id!==id);
+    toast('warn','ลบข้อมูลแล้ว',`${id} — ข้อมูลยังอยู่ใน Sheets Archive`);
+  } else {
+    const p=permits.find(x=>x.id===id);
+    p.status=action==='approve'?'approved':'rejected';
+    p.approver='นายสมศักดิ์ ผู้จัดการ';
+    const label=action==='approve'?'อนุมัติ':'ไม่อนุมัติ';
+    toast('success',`${label}แล้ว — ${id}`,`${p.company} · ${p.plate}`);
+    setTimeout(()=>toast('line','ส่ง Line Notify แล้ว',`แจ้ง ${p.contact} และทีม Admin`),700);
+    setTimeout(()=>toast('info','ส่ง Email แล้ว',`ถึง ${p.email} — ผล: ${label}`),1400);
+    setTimeout(()=>toast('info','บันทึกลง Google Sheets',`${id} อัปเดตสถานะ: ${label}`),2100);
+    pushNotif(`${action==='approve'?'✅':'❌'} ${label} ${id}`,`${p.company} — แจ้ง Line + Email แล้ว`);
+  }
+  closeConfirm();
+  filterTable();
+  updateStats();
+});
+
+// ══════════════ Submit Form ══════════════
+function submitForm(){
+  const v=(id)=>document.getElementById(id).value.trim();
+  const required=['f-company','f-contact','f-phone','f-email','f-driver','f-license-no','f-plate','f-car-type','f-date-in','f-time-in','f-location','f-reason'];
+  for(const id of required){if(!v(id)){toast('error','กรุณากรอกข้อมูลให้ครบ','ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก');return}}
+  const newId=`VP-2024-0${String(permits.length+1).padStart(2,'0')}`;
+  const docs=['ใบขับขี่','สำเนาทะเบียนรถ'];
+  [3,4,5,6,7].forEach(i=>{if(document.getElementById(`dc${i}`).checked) docs.push(document.getElementById(`dc${i}`).nextElementSibling.textContent)});
+  const dateIn=new Date(v('f-date-in'));
+  const dateOut=v('f-date-out')?new Date(v('f-date-out')):null;
+  permits.push({
+    id:newId, submitted:new Date(), company:v('f-company'), contact:v('f-contact'),
+    phone:v('f-phone'), email:v('f-email'), lineId:v('f-line'),
+    driver:v('f-driver'), driverPhone:v('f-driver-phone'), licenseNo:v('f-license-no'),
+    carType:v('f-car-type'), plate:v('f-plate').toUpperCase(),
+    dateIn, timeIn:v('f-time-in'), dateOut, timeOut:v('f-time-out'),
+    location:v('f-location'), reason:v('f-reason'), memo:v('f-memo'), docs,
+    status:'pending', approver:'', note:''
+  });
+  updateStats(); filterTable(); showPage('dashboard');
+  toast('success','ส่งคำขอเรียบร้อยแล้ว!',`เลขที่คำขอ: ${newId}`);
+  setTimeout(()=>toast('line','แจ้ง Admin ทาง Line Notify',`คำขอใหม่จาก ${v('f-company')}`),900);
+  setTimeout(()=>toast('info','บันทึกลง Google Sheets',`เพิ่มแถวใหม่ ${newId}`),1700);
+  pushNotif(`🟡 คำขอใหม่ ${newId}`,`${v('f-company')} — ${v('f-car-type')} ${v('f-plate').toUpperCase()}`);
+  // Reset
+  ['f-company','f-contact','f-phone','f-email','f-line','f-driver','f-driver-phone','f-license-no','f-plate','f-date-in','f-date-out','f-time-in','f-time-out','f-location','f-reason','f-memo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('f-car-type').selectedIndex=0;
+  [3,4,5,6,7].forEach(i=>{document.getElementById(`dc${i}`).checked=false});
+}
+
+// ══════════════ Tracker ══════════════
+function searchTrack(){
+  const q=document.getElementById('track-input').value.trim().toUpperCase();
+  const p=permits.find(x=>x.id.toUpperCase()===q||x.plate.toUpperCase()===q||x.email.toLowerCase()===q.toLowerCase());
+  const c=document.getElementById('track-result');
+  if(!p){c.innerHTML=`<div class="empty"><div class="ei">🔍</div><p>ไม่พบข้อมูล กรุณาตรวจสอบเลขคำขอ / ทะเบียน / อีเมล</p></div>`;return}
+  const steps=[
+    {label:'รับคำขอแล้ว',time:fmtDate(p.submitted)+' '+p.submitted.toTimeString().slice(0,5)+' น.',done:true},
+    {label:'ตรวจสอบเอกสาร',time:p.status!=='pending'?'ดำเนินการแล้ว':'กำลังดำเนินการ',done:p.status!=='pending',cur:p.status==='pending'},
+    {label:p.status==='rejected'?'ไม่อนุมัติ':'อนุมัติคำขอ',time:p.status!=='pending'?'ดำเนินการแล้ว':'รอผล',done:p.status==='approved',fail:p.status==='rejected'},
+    {label:'แจ้งผลทาง Line / Email / SMS',time:p.status!=='pending'?'ส่งแล้ว':'รอ',done:p.status!=='pending'},
+  ];
+  c.innerHTML=`
+    <div class="tcard">
+      <div class="tid">${p.id}</div>
+      <div class="ttitle">${p.company}</div>
+      <div class="tsub">รถ ${p.carType} · ทะเบียน ${p.plate} · ผู้ขับ ${p.driver}</div>
+      <div style="margin-bottom:16px;padding:10px 14px;background:var(--surface2);border-radius:8px;font-size:12px">
+        📧 อีเมลผู้ขออนุญาต: <strong style="color:var(--blue-light)">${p.email}</strong><br>
+        📞 โทร: ${p.phone}${p.memo?`<br>📌 Memo: ${p.memo}`:''}
+      </div>
+      <div class="timeline">
+        ${steps.map((s,i)=>`
+          <div class="tli">
+            <div class="tll">
+              <div class="tldot ${s.done?'done':s.cur?'cur':s.fail?'fail':''}">${s.done?'✓':s.fail?'✕':s.cur?'…':'○'}</div>
+              ${i<steps.length-1?`<div class="tlline ${s.done?'done':''}"></div>`:''}
+            </div>
+            <div class="tlc"><div class="tllabel">${s.label}</div><div class="tltime">${s.time}</div></div>
+          </div>`).join('')}
+      </div>
+      ${p.note?`<div style="margin-top:18px;padding:12px;background:var(--surface2);border-radius:8px;border-left:3px solid ${p.status==='approved'?'var(--green-light)':'var(--red-light)'}"><div style="font-size:11px;color:var(--text2);margin-bottom:3px">หมายเหตุจากเจ้าหน้าที่</div><div style="font-size:13px">${p.note}</div></div>`:''}
+    </div>`;
+}
+
+// ══════════════ Report ══════════════
+function switchReport(mode, el){
+  reportMode=mode;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rf-day').style.display=mode==='day'?'grid':'none';
+  document.getElementById('rf-month').style.display=mode==='month'?'grid':'none';
+  document.getElementById('rf-range').style.display=mode==='range'?'grid':'none';
+  renderReport();
+}
+
+function renderReport(){
+  const today=new Date().toISOString().split('T')[0];
+  let data=[], label='';
+  if(reportMode==='day'){
+    const d=document.getElementById('rep-date').value||today;
+    data=permits.filter(p=>fmtDateISO(p.dateIn)===d);
+    label=`รายงานประจำวัน — ${d.split('-').reverse().join('/')}`;
+  } else if(reportMode==='month'){
+    const m=document.getElementById('rep-month').value||today.slice(0,7);
+    data=permits.filter(p=>fmtDateISO(p.dateIn).startsWith(m));
+    label=`รายงานประจำเดือน — ${m}`;
+  } else {
+    const from=document.getElementById('rep-from').value;
+    const to=document.getElementById('rep-to').value;
+    if(!from||!to){document.getElementById('report-content').innerHTML=`<div class="empty"><div class="ei">📅</div><p>กรุณาเลือกช่วงวันที่</p></div>`;return}
+    data=permits.filter(p=>{const d=fmtDateISO(p.dateIn);return d>=from&&d<=to});
+    label=`รายงานช่วง ${from} ถึง ${to}`;
+  }
+  const pend=data.filter(x=>x.status==='pending').length;
+  const appr=data.filter(x=>x.status==='approved').length;
+  const rej=data.filter(x=>x.status==='rejected').length;
+  const sorted=sortPermits(data);
+  document.getElementById('report-content').innerHTML=`
+    <div class="rp-header">
+      <div class="rp-info"><h2>${label}</h2><p>พบ ${data.length} รายการ</p></div>
+      <div class="rp-actions">
+        <button class="btn-backup" onclick="exportCSV(${JSON.stringify(sorted).replace(/'/g,"&#39;")})">⬇️ Export CSV</button>
+        <button class="btn-report" onclick="printReport('${label}')">🖨️ Print</button>
+      </div>
+    </div>
+    <div class="sum-row">
+      <div class="scard"><div class="sv" style="color:var(--text)">${data.length}</div><div class="sl">รวมทั้งหมด</div></div>
+      <div class="scard"><div class="sv" style="color:var(--accent)">${pend}</div><div class="sl">รอดำเนินการ</div></div>
+      <div class="scard"><div class="sv" style="color:var(--green-light)">${appr}</div><div class="sl">อนุมัติแล้ว</div></div>
+      <div class="scard"><div class="sv" style="color:var(--red-light)">${rej}</div><div class="sl">ไม่อนุมัติ</div></div>
+    </div>
+    ${data.length===0?`<div class="empty"><div class="ei">📭</div><p>ไม่มีข้อมูลในช่วงที่เลือก</p></div>`:`
+    <div class="tw">
+      <table>
+        <thead><tr><th>เลขที่</th><th>วันเข้าพื้นที่</th><th>บริษัท</th><th>อีเมล / โทร</th><th>ผู้ขับขี่</th><th>ทะเบียน</th><th>สถานที่</th><th>สถานะ</th></tr></thead>
+        <tbody>${sorted.map(p=>`
+          <tr>
+            <td><span class="mono" style="color:var(--blue-light)">${p.id}</span></td>
+            <td><strong>${fmtDate(p.dateIn)}</strong><br><span style="font-size:11px;color:var(--text3)">${p.timeIn} น.</span></td>
+            <td><div style="font-weight:600;font-size:13px">${p.company}</div><div style="font-size:11px;color:var(--text3)">${p.contact}</div></td>
+            <td><div style="font-size:12px">${p.email}</div><div style="font-size:11px;color:var(--text3)">${p.phone}</div></td>
+            <td>${p.driver}</td>
+            <td><span class="mono">${p.plate}</span></td>
+            <td style="font-size:12px">${p.location}</td>
+            <td><span class="st ${p.status}">${p.status==='pending'?'รอดำเนินการ':p.status==='approved'?'อนุมัติแล้ว':'ไม่อนุมัติ'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+function exportCSV(data){
+  if(typeof data==='string') data=JSON.parse(data);
+  const cols=['ID','วันที่ยื่น','บริษัท','ผู้ติดต่อ','โทร','อีเมล','Line','ผู้ขับขี่','ใบขับขี่','ประเภทรถ','ทะเบียน','โทรผู้ขับ','วันเข้าพื้นที่','เวลาเข้า','สถานที่','เหตุผล','Memo','เอกสาร','สถานะ','ผู้อนุมัติ','หมายเหตุ'];
+  const rows=data.map(p=>[p.id,fmtDate(p.submitted),p.company,p.contact,p.phone,p.email,p.lineId,p.driver,p.licenseNo,p.carType,p.plate,p.driverPhone,fmtDate(p.dateIn),p.timeIn,p.location,p.reason,p.memo||'',p.docs.join(';'),p.status,p.approver,p.note].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv='\uFEFF'+[cols.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`VehiclePass_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('success','Export CSV สำเร็จ',`${data.length} รายการ`);
+}
+
+function printReport(label){
+  const content=document.getElementById('report-content').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>${label}</title><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;font-size:12px}th{background:#f0f0f0}</style></head><body><h2>${label}</h2>${content}</body></html>`);
+  w.document.close(); w.print();
+}
+
+// ══════════════ Backup ══════════════
+function renderBackupList(){
+  const old=permits.filter(isOld);
+  const bl=document.getElementById('backup-list'); if(!bl) return;
+  // Simulated backup history
+  const backups=[
+    {label:'Backup อัตโนมัติ',date:'11/03/2567 08:00',count:permits.length,type:'auto'},
+    {label:'Backup ก่อนลบข้อมูลเก่า',date:'01/03/2567 09:15',count:permits.length+2,type:'manual'},
+    {label:'Snapshot รายเดือน',date:'01/02/2567 00:00',count:18,type:'monthly'},
+  ];
+  bl.innerHTML=`
+    ${old.length>0?`<div style="background:rgba(218,54,51,.1);border:1px solid rgba(218,54,51,.3);border-radius:9px;padding:14px 16px;margin-bottom:14px;font-size:13px">⚠️ พบข้อมูลที่เกิน 12 เดือน <strong>${old.length} รายการ</strong> — <a href="#" onclick="showPage('backup');return false" style="color:var(--red-light)">ควรลบออก</a> หรือ <a href="#" onclick="exportCSV(permits);return false" style="color:var(--blue-light)">Export ก่อนลบ</a></div>`:''}
+    ${backups.map(b=>`
+      <div class="backup-card">
+        <div class="bc-head">
+          <div><div class="bc-title">${b.label} <span style="font-size:11px;padding:2px 7px;border-radius:4px;background:${b.type==='auto'?'rgba(46,160,67,.15)':'rgba(31,111,235,.15)'};color:${b.type==='auto'?'var(--green-light)':'var(--blue-light)'}">${b.type==='auto'?'อัตโนมัติ':b.type==='monthly'?'รายเดือน':'manual'}</span></div></div>
+          <div class="bc-date">${b.date}</div>
+        </div>
+        <div class="bc-meta"><span>${b.count} รายการ</span><span style="color:var(--green-light)">✓ Google Sheets</span><span>CSV archive</span></div>
+      </div>`).join('')}`;
+}
+
+function doBackup(){
+  toast('info','กำลัง Backup...','อัปโหลดข้อมูลไปยัง Google Sheets');
+  setTimeout(()=>toast('success','Backup สำเร็จ!',`${permits.length} รายการ บันทึกใน Sheets แล้ว`),1500);
+}
+
+function cleanOldData(){
+  const old=permits.filter(isOld);
+  if(old.length===0){toast('info','ไม่มีข้อมูลเกิน 12 เดือน','ทุกรายการอยู่ในช่วง 12 เดือน');return}
+  pendingAction={action:'cleanAll'};
+  document.getElementById('cicon').textContent='🗑️';
+  document.getElementById('ctitle').textContent=`ลบข้อมูลเกิน 12 เดือน`;
+  document.getElementById('cmsg').innerHTML=`พบ <strong>${old.length} รายการ</strong> ที่เกิน 12 เดือน<br>ระบบจะ Export CSV ก่อนลบให้อัตโนมัติ`;
+  const ok=document.getElementById('cok');
+  ok.textContent=`ลบ ${old.length} รายการ`;
+  ok.style.cssText=`background:var(--red);color:#fff;border:none;border-radius:7px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;padding:9px 22px`;
+  ok.onclick=()=>{
+    exportCSV(old);
+    permits=permits.filter(p=>!isOld(p));
+    closeConfirm();
+    filterTable(); updateStats();
+    toast('success',`ลบ ${old.length} รายการแล้ว`,'Export CSV สำเร็จ — ข้อมูลยังอยู่ใน Sheets');
+    ok.onclick=null;
+    document.getElementById('cok').addEventListener('click',cokHandler);
+  };
+  document.getElementById('covl').classList.add('open');
+}
+function cokHandler(){}
+
+// ══════════════ Notif ══════════════
+function toggleNotif(){document.getElementById('npanel').classList.toggle('open')}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#npanel')&&!e.target.closest('#notif-btn')) document.getElementById('npanel').classList.remove('open');
+});
+function markAllRead(){document.querySelectorAll('.ni.unread').forEach(e=>e.classList.remove('unread'));document.getElementById('notif-badge').style.display='none'}
+function openNotif(id){document.getElementById('npanel').classList.remove('open');showPage('dashboard');setTimeout(()=>viewDetail(id),100)}
+function pushNotif(title,sub){
+  const n=document.createElement('div'); n.className='ni unread';
+  n.innerHTML=`<div class="ni-title">${title}</div><div class="ni-sub">${sub}</div><div class="ni-time">เมื่อกี้</div>`;
+  document.getElementById('nlist').prepend(n);
+  const b=document.getElementById('notif-badge');
+  b.style.display='flex'; b.textContent=parseInt(b.textContent||0)+1;
+}
+
+// ══════════════ Toast ══════════════
+function toast(type,title,msg){
+  const icons={success:'✅',error:'❌',info:'📊',line:'💬',warn:'⚠️'};
+  const c=document.getElementById('tc');
+  const t=document.createElement('div'); t.className=`toast ${type}`;
+  t.innerHTML=`<div class="ti">${icons[type]||'ℹ️'}</div><div class="tb"><div class="t-title">${title}</div><div class="t-msg">${msg}</div></div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.style.opacity='0',3500);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// ══════════════ Settings ══════════════
+function testSheets(){toast('success','เชื่อมต่อ Google Sheets สำเร็จ!',`พบ ${permits.length} แถว`)}
+function saveSettings(){toast('success','บันทึกการตั้งค่าแล้ว','ระบบพร้อมใช้งานเต็มรูปแบบ')}
+
+// ══════════════ Page nav ══════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('npanel').classList.remove('open');
+  if(name==='report') renderReport();
+  if(name==='backup') renderBackupList();
+}
+
+// ══════════════ Init ══════════════
+(function(){
+  const now=new Date();
+  document.getElementById('last-update').textContent=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} น. ${fmtDate(now)}`;
+  const today=now.toISOString().split('T')[0];
+  document.getElementById('f-date-in').min=today;
+  document.getElementById('f-date-out').min=today;
+  document.getElementById('rep-date').value=today;
+  document.getElementById('rep-month').value=today.slice(0,7);
+  document.getElementById('rep-from').value=today;
+  document.getElementById('rep-to').value=today;
+  document.getElementById('fd').value='';
+  updateStats();
+  filterTable();
+  setTimeout(()=>toast('info','VehiclePass v2.0 พร้อมใช้งาน','เพิ่ม Email · Memo · Backup · Report ประจำวัน'),600);
+})();
+</script>
+</body>
+</html>
